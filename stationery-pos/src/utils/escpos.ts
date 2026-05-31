@@ -43,6 +43,11 @@ function init(): number[] {
   return [ESC, 0x40];
 }
 
+export function openCashDrawer(): number[] {
+  // ESC p m t1 t2 — pulse drawer 1 (pin 2), 50×2ms on, 255×2ms off
+  return [ESC, 0x70, 0x00, 0x32, 0xFF];
+}
+
 // ─── Public API ────────────────────────────────────────────────────────────
 export interface ReceiptData {
   storeName?: string;
@@ -108,6 +113,7 @@ export function generateEscPosBuffer(data: ReceiptData): Uint8Array {
   lines.push(...center('Thank you! Visit Again!'));
   lines.push(...feed(4));
   lines.push(...cut());
+  lines.push(...openCashDrawer());
 
   return new Uint8Array(lines);
 }

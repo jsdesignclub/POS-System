@@ -87,4 +87,5 @@ contextBridge.exposeInMainWorld('api', {
   listPrinters: () => ipcRenderer.invoke('list-printers'),
   printRaw: (data) => ipcRenderer.invoke('print-raw', data),
   printTestPage: (printerName) => ipcRenderer.invoke('print-test-page', printerName),
+  openCashDrawer: (printerName) => ipcRenderer.invoke('open-cash-drawer', printerName),
 });

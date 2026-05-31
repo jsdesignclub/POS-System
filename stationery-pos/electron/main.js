@@ -36,6 +36,8 @@ function createWindow() {
     width: 1200,
     height: 800,
     backgroundColor: '#0f172a',
+    title: 'Stationery POS',
+    icon: path.join(__dirname, '../icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -1610,6 +1612,17 @@ ipcMain.handle('print-test-page', async (event, printerName) => {
     return { success: true };
   } catch (error) {
     console.error('Test print error:', error);
+    return { success: false, error: error.message };
+  }
+});
+
+ipcMain.handle('open-cash-drawer', async (event, printerName) => {
+  try {
+    const drawerBytes = new Uint8Array([0x1B, 0x70, 0x00, 0x32, 0xFF]);
+    await printRaw(printerName, drawerBytes);
+    return { success: true };
+  } catch (error) {
+    console.error('Cash drawer error:', error);
     return { success: false, error: error.message };
   }
 });

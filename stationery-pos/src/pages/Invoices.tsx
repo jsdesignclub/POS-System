@@ -223,10 +223,10 @@ export const Invoices: React.FC = () => {
             <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.72rem', marginBottom: '4px' }}>Payment Type</label>
             <select value={paymentType} onChange={(e) => setPaymentType(e.target.value)}
               style={{ padding: '0.4rem 0.6rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', color: 'var(--color-text-heading)', fontSize: '0.82rem', outline: 'none' }}>
-              <option value="">All</option>
-              <option value="cash">Cash</option>
-              <option value="card">Card</option>
-              <option value="split">Split</option>
+              <option value="" style={{ background: '#1e1b2e', color: 'var(--color-text-muted)' }}>All</option>
+              <option value="cash" style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>Cash</option>
+              <option value="card" style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>Card</option>
+              <option value="split" style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>Split</option>
             </select>
           </div>
           <div>
@@ -259,10 +259,10 @@ export const Invoices: React.FC = () => {
             <span style={{ color: 'var(--color-text-muted)', fontSize: '0.78rem' }}>Rows:</span>
             <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
               style={{ padding: '0.3rem 0.5rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', color: 'var(--color-text-heading)', fontSize: '0.8rem', outline: 'none' }}>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
-              <option value={999999}>All</option>
+              <option value={20} style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>20</option>
+              <option value={50} style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>50</option>
+              <option value={100} style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>100</option>
+              <option value={999999} style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>All</option>
             </select>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.5rem 1rem', background: 'rgba(20,184,166,0.06)', borderRadius: '8px', border: '1px solid rgba(20,184,166,0.15)' }}>

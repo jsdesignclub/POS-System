@@ -154,8 +154,8 @@ export const UsersPage: React.FC = () => {
               <div>
                 <label style={{ color: 'var(--color-text-muted)', fontSize: '0.78rem', display: 'block', marginBottom: '0.25rem' }}>Role</label>
                 <select value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} style={{ width: '100%', padding: '0.5rem 0.6rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', color: 'var(--color-text-heading)', fontSize: '0.82rem', outline: 'none' }}>
-                  <option value="cashier">Cashier</option>
-                  <option value="manager">Manager</option>
+                  <option value="cashier" style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>Cashier</option>
+                  <option value="manager" style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>Manager</option>
                 </select>
               </div>
               <div>

@@ -396,7 +396,7 @@ const ExpenseFormModal: React.FC<{
           <label style={{ display: 'block', color: '#f87171', marginBottom: '4px', fontSize: '0.8rem', fontWeight: 500 }}>Category</label>
           <select name="category" defaultValue={expense.category || 'supplies'} required
             style={{ width: '100%', padding: '0.5rem 0.75rem', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(248,113,113,0.3)', borderRadius: '7px', color: 'var(--color-text-heading)', fontSize: '0.875rem', outline: 'none' }}>
-            {categories.map(c => <option key={c} value={c} style={{ textTransform: 'capitalize' }}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
+            {categories.map(c => <option key={c} value={c} style={{ textTransform: 'capitalize', background: '#1e1b2e', color: 'var(--color-text-heading)' }}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
           </select>
         </div>
         <div style={{ marginBottom: '1.25rem' }}>

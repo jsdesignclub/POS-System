@@ -383,7 +383,7 @@ export const Inventory: React.FC = () => {
               outline: 'none', cursor: 'pointer',
             }}
           >
-            {[10, 20, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}
+            {[10, 20, 50, 100].map(n => <option key={n} value={n} style={{ background: '#1e1b2e', color: 'var(--color-text-heading)' }}>{n}</option>)}
           </select>
           <span style={{ marginLeft: '0.5rem' }}>
             {filteredProducts.length > 0

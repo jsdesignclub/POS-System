@@ -56,7 +56,9 @@
       "dist/**/*",
       "electron/**/*",
       "src/database/**/*",
-      "package.json"
+      "package.json",
+      "icon.png",
+      "icon.ico"
     ],
     "extraResources": [],
     "win": {
@@ -68,7 +70,7 @@
           ]
         }
       ],
-      "icon": null,
+      "icon": "icon.ico",
       "signAndEditExecutable": false
     },
     "nsis": {

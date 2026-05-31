@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Package, Link2, Unlink, Layers } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { X, Package, Link2, Unlink, Layers, Search } from 'lucide-react';
 
 const api = (window as any).api;
 
@@ -30,6 +30,117 @@ interface PackBreakdownModalProps {
   onChanged: () => void;
   products: Product[];
 }
+
+const selectStyle: React.CSSProperties = {
+  width: '100%', padding: '0.5rem 0.6rem', boxSizing: 'border-box',
+  background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(167,139,250,0.3)',
+  borderRadius: '7px', color: 'var(--color-text-heading)', fontSize: '0.82rem', outline: 'none',
+};
+
+interface SearchSelectProps {
+  value: number | '';
+  onChange: (id: number | '') => void;
+  products: Product[];
+  placeholder: string;
+  label: string;
+}
+
+const SearchSelect: React.FC<SearchSelectProps> = ({ value, onChange, products, placeholder, label }) => {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const selected = products.find(p => p.product_id === value);
+
+  const filtered = useMemo(() => {
+    if (!query) return products;
+    const q = query.toLowerCase();
+    return products.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.barcode.toLowerCase().includes(q)
+    );
+  }, [query, products]);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const displayItems = filtered.slice(0, 50);
+  const moreCount = filtered.length - 50;
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '4px' }}>{label}</label>
+      {value && selected ? (
+        <div
+          style={{ ...selectStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', paddingRight: '0.4rem' }}
+          onClick={() => { setOpen(true); setQuery(''); }}
+        >
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.8rem' }}>
+            {selected.name} <span style={{ color: '#14b8a6', fontSize: '0.7rem' }}>(Stock: {selected.stock_qty})</span>
+          </span>
+          <button
+            onClick={(e) => { e.stopPropagation(); onChange(''); setQuery(''); }}
+            style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '2px 4px', fontSize: '0.85rem', flexShrink: 0 }}
+          >✕</button>
+        </div>
+      ) : (
+        <div style={{ position: 'relative' }}>
+          <Search size={14} style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: '#888', pointerEvents: 'none' }} />
+          <input
+            placeholder={placeholder}
+            value={query}
+            onChange={e => { setQuery(e.target.value); setOpen(true); }}
+            onFocus={() => setOpen(true)}
+            style={{ ...selectStyle, paddingLeft: '1.8rem' }}
+          />
+        </div>
+      )}
+      {open && (
+        <div style={{
+          position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1200,
+          maxHeight: '220px', overflowY: 'auto',
+          background: '#1e1b2e', border: '1px solid rgba(167,139,250,0.3)',
+          borderRadius: '7px', marginTop: '4px',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+        }}>
+          {filtered.length === 0 ? (
+            <div style={{ padding: '0.5rem', color: '#888', fontSize: '0.8rem', textAlign: 'center' }}>No products found</div>
+          ) : (
+            <>
+              {displayItems.map(p => (
+                <div
+                  key={p.product_id}
+                  onClick={() => { onChange(p.product_id); setOpen(false); setQuery(''); }}
+                  style={{
+                    padding: '0.45rem 0.6rem', cursor: 'pointer', fontSize: '0.82rem',
+                    color: 'var(--color-text-heading)',
+                    borderBottom: '1px solid rgba(255,255,255,0.04)',
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(167,139,250,0.15)')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+                  <span style={{ color: '#14b8a6', fontSize: '0.7rem', flexShrink: 0, marginLeft: '0.5rem', fontFamily: 'monospace' }}>{p.barcode}</span>
+                </div>
+              ))}
+              {moreCount > 0 && (
+                <div style={{ padding: '0.4rem 0.6rem', color: '#888', fontSize: '0.75rem', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+                  … and {moreCount} more. Type to narrow results.
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const PackBreakdownModal: React.FC<PackBreakdownModalProps> = ({ isOpen, onClose, onChanged, products }) => {
   const [units, setUnits] = useState<ProductUnit[]>([]);
@@ -160,28 +271,20 @@ export const PackBreakdownModal: React.FC<PackBreakdownModalProps> = ({ isOpen, 
             Add New Link
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 80px', gap: '0.75rem', marginBottom: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '4px' }}>Parent (Bulk Pack)</label>
-              <select value={parentId} onChange={(e) => setParentId(Number(e.target.value) || '')} style={selectStyle}>
-                <option value="">-- Select --</option>
-                {products.map((p) => (
-                  <option key={p.product_id} value={p.product_id}>
-                    {p.name} (Stock: {p.stock_qty})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '4px' }}>Child (Single Unit)</label>
-              <select value={childId} onChange={(e) => setChildId(Number(e.target.value) || '')} style={selectStyle}>
-                <option value="">-- Select --</option>
-                {products.map((p) => (
-                  <option key={p.product_id} value={p.product_id}>
-                    {p.name} (Stock: {p.stock_qty})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SearchSelect
+              value={parentId}
+              onChange={setParentId}
+              products={products}
+              placeholder="Search by name or barcode…"
+              label="Parent (Bulk Pack)"
+            />
+            <SearchSelect
+              value={childId}
+              onChange={setChildId}
+              products={products}
+              placeholder="Search by name or barcode…"
+              label="Child (Single Unit)"
+            />
             <div>
               <label style={{ display: 'block', color: 'var(--color-text-muted)', fontSize: '0.75rem', marginBottom: '4px' }}>Per Pack</label>
               <input type="number" min="1" value={conversion} onChange={(e) => setConversion(Number(e.target.value) || '')} style={{ ...selectStyle, textAlign: 'center' }} placeholder="Qty" />
@@ -202,10 +305,4 @@ export const PackBreakdownModal: React.FC<PackBreakdownModalProps> = ({ isOpen, 
       </div>
     </div>
   );
-};
-
-const selectStyle: React.CSSProperties = {
-  width: '100%', padding: '0.5rem 0.6rem', boxSizing: 'border-box',
-  background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(167,139,250,0.3)',
-  borderRadius: '7px', color: 'var(--color-text-heading)', fontSize: '0.82rem', outline: 'none',
 };

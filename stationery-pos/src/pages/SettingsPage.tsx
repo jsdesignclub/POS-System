@@ -8,6 +8,7 @@ export const SettingsPage: React.FC = () => {
   const [printers, setPrinters] = useState<string[]>([]);
   const [selectedPrinter, setSelectedPrinter] = useState(() => localStorage.getItem('thermal_printer') || '');
   const [testStatus, setTestStatus] = useState<'idle' | 'printing' | 'done' | 'error'>('idle');
+  const [drawerStatus, setDrawerStatus] = useState<'idle' | 'opening' | 'done' | 'error'>('idle');
   const [taxRate, setTaxRateState] = useState(() => getTaxRate());
 
   useEffect(() => {
@@ -135,6 +136,40 @@ export const SettingsPage: React.FC = () => {
             <><Printer size={16} /> Print Test Page</>
           )}
         </button>
+
+        <div style={{ marginTop: '0.75rem', display: 'flex', gap: '0.5rem' }}>
+          <button
+            onClick={async () => {
+              if (!selectedPrinter) return;
+              setDrawerStatus('opening');
+              try {
+                const api = getApi();
+                const result = await api.openCashDrawer(selectedPrinter);
+                setDrawerStatus(result.success ? 'done' : 'error');
+              } catch { setDrawerStatus('error'); }
+              setTimeout(() => setDrawerStatus('idle'), 2000);
+            }}
+            disabled={!selectedPrinter || drawerStatus === 'opening'}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '0.4rem',
+              padding: '0.6rem 1.25rem', borderRadius: '8px', cursor: !selectedPrinter ? 'not-allowed' : 'pointer',
+              fontWeight: 600, fontSize: '0.85rem',
+              background: drawerStatus === 'error' ? 'rgba(239,68,68,0.15)' : 'rgba(251,191,36,0.12)',
+              border: `1px solid ${drawerStatus === 'error' ? 'rgba(239,68,68,0.3)' : 'rgba(251,191,36,0.3)'}`,
+              color: drawerStatus === 'error' ? '#f87171' : drawerStatus === 'done' ? '#14b8a6' : '#fbbf24',
+            }}
+          >
+            {drawerStatus === 'opening' ? (
+              <><RotateCw size={16} style={{ animation: 'spin 0.8s linear infinite' }} /> Opening...</>
+            ) : drawerStatus === 'done' ? (
+              <><Check size={16} /> Opened!</>
+            ) : drawerStatus === 'error' ? (
+              <><X size={16} /> Failed</>
+            ) : (
+              <><Printer size={16} /> Open Cash Drawer</>
+            )}
+          </button>
+        </div>
 
         <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px' }}>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.78rem', margin: 0, lineHeight: 1.5 }}>
