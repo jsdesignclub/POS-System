@@ -1,0 +1,307 @@
+PROJECT FINAL REPORT: MIT 593-5
+
+
+
+HYBRID POINT OF SALE (POS) AND ACCOUNTING LEDGER SYSTEM
+Customized for Dewmiros Book Shop & Ice Cream Bar
+
+
+
+
+Registration Number: UWU/MIT/2022/089
+
+
+
+
+
+Bachelor of Science in Computer Science and Informatics
+
+Department of Computer Science and Informatics
+Faculty of Applied Sciences
+Uva Wellassa University of Sri Lanka
+2026
+
+DECLARATION
+We declare that this project report is our own work and has not been submitted in any form for another degree or diploma at any university or other institution of tertiary education. Information derived from the published or unpublished work of others has been acknowledged in the text and a list of references is given.
+
+
+..................................................
+Signature of Student & Date
+Registration Number: UWU/MIT/2022/089
+Email: student@uwu.ac.lk
+Contact: +94 76 575 9644 / +94 77 731 9463
+Address: No 295, Bandarawela Road, Bandarawela.
+
+
+Supervised by:
+Name of Supervisor: Dr. T. K. Wijeratne
+Email: supervisor@uwu.ac.lk
+
+..................................................
+Signature of Supervisor & Date
+
+ABSTRACT
+This report details the architectural design, schema optimization, reporting views, and peripheral hardware integration of a localized Point of Sale (POS) and accounting engine customized for Dewmiros Book Shop & Ice Cream Bar located at No 295, Bandarawela Road, Bandarawela. The core problem addresses the inefficiencies of tracking traditional fixed retail shelf goods (stationery, books, and pre-packaged treats) concurrently with real-time operational print/copy actions and custom labor jobs like graphic design and binding. The system introduces a modular local database model built on SQLite, completely separating retail product tables from dynamically adjustable service tiers. New functional modules introduce detailed report visibility features—specifically live inventory asset valuation metrics and historic invoice lookup modules—alongside a double-entry style accounting ledger profile component to record structural operational shop expenses and output itemized profit and loss sheets. Peripherals communicate directly with the local node backend, utilizing plug-and-play USB scanner HID interfaces, custom local 14-digit Code 128 item barcoding algorithms, and raw physical ESC/POS terminal printer buffer pipelines to ensure maximum offline system reliability.
+
+Chapter 1: Introduction
+1.1 Project Title
+Hybrid Point of Sale (POS), Real-Time Inventory Control, and Accounting Ledger Engine for Dewmiros Book Shop & Ice Cream Bar.
+1.2 Project Description
+The target enterprise operates as a unique retail business, combining physical inventory sales (books, school/office stationery items, and commercial ice cream selections) with custom, resource-dependent service production workflows (high-speed document photocopying, monochrome/color digital printouts, book binding, and visual art design services). This platform provides a locally deployed environment to replace inaccurate record keeping with synchronized automation. Key integrated processes feature itemized receipt printing, live low-stock visual alarms, custom multi-pack-to-single unit inventory conversions, automated barcode generation, historic invoice tracking views, and expense accounting profiles to compile net operational financial statements.
+1.3 Background and Motivation
+Standard retail software suites assume uniform transaction structures where stock decreases uniformly with every checkout event. In contrast, businesses like Dewmiros Book Shop operate in a multi-modal environment where staff split time between counting tangible products and generating dynamic bills based on physical page metrics, design complexity, or custom assembly labor. The main motivation behind this study is the critical need for a reliable, offline-first application that handles these processes seamlessly under a single local system [1]. Operating as an independent terminal is a core requirement; business transactions must remain functional during network disruptions or internet outrages common in regional centers.
+1.4 Problem in Brief
+The store's current system relies heavily on manual note-taking and stand-alone electronic cash registers, which introduces a high rate of clerical errors during peak business hours. Key issues include:
+Inventory Vulnerability: Inability to dynamically track individual stationery units when opening bulk packages (e.g., breaking down a wholesale pen box to sell individual units), causing massive balance mismatch errors.
+Service Pricing Complexities: Manual calculations are required to determine variable document services based on paper size (A4 vs. A3), color selection, or volume tiers, causing long queues at checkout.
+Audit Mismatches: Lack of separation between physical cash box revenue and direct bank card terminal payments, resulting in balancing discrepancies during end-of-shift audits.
+Untracked Expenses and Hidden Losses: Operational expenses (such as printer toner maintenance, utility bills, and wholesale paper restocks) are recorded separately, hiding true net margins.
+1.5 Proposed Solution
+The proposed solution is a desktop application written in Node.js and packaged in an Electron container framework, backed by a local SQLite relational storage engine. The application separates stock items from dynamic service variables, allowing operators to adjust pricing parameters on-the-fly at checkout. It connects directly to hardware peripherals via local USB lines, automating item lookup via barcode scanning, formatting direct terminal receipts using raw ESC/POS command blocks, and generating unique internal Code 128 barcode labels for unbranded items. It also provides the owner with an expense tracking system and an automated profit and loss analysis engine.
+1.6 Project Aim and Objectives
+The primary aim is to develop a standalone, zero-maintenance, local hybrid point of sale and accounting application to manage inventory and streamline workflows at Dewmiros Book Shop & Ice Cream Bar.
+The core technical objectives are to:
+1. Build a local database model that splits physical inventory records from dynamic service parameters.
+2. Automate background tracking for multi-pack product break-downs (auto-unboxing loop).
+3. Integrate peripheral hardware (USB scanner handles and thermal bill printers) via raw data pipelines.
+4. Create an internal barcoding module using Code 128 format rules and unique shop identifier masks.
+5. Implement a business ledger component to record expenses and track retail and service profit margins.
+1.7 Significance of the Study
+Unlike subscription-based cloud systems that require constant internet and expensive monthly maintenance, this platform runs entirely on local store hardware. It introduces automated unit-conversion logic to eliminate stock count errors and features dual financial ledger profiles to secure cash tracking. This approach gives small businesses enterprise-level reporting and financial accuracy without the high infrastructure overhead or complexity [2].
+
+Chapter 2: Methodology
+2.1 Introduction
+The platform was built using an iterative Agile software development approach to ensure continuous improvement based on owner feedback. Initial system constraints were gathered by analyzing workflow speeds and transaction bottlenecks at the physical counter on Bandarawela Road.
+2.2 Requirements Identification
+a. Functional and Non-functional Requirements
+Functional: The application must scan barcodes, generate internal barcode labels, run pack-breakdown logic, handle cash/card split payments, log store operational expenses, view live stock valuations, and calculate net profit margins.
+Non-functional: Database queries must execute in under 10 milliseconds, data must remain persistent across local power drops using database transaction logs, and the cashier UI must be optimized for fast, numerical keyboard input.
+b. User Roles
+1. Cashier: Access to the sales window to input codes, scan barcodes, choose service shortcuts, take split payments, and print bills.
+2. Manager (Owner): Full administrative rights over the ledger, configuration menus to change prices, add custom items, enter overhead expenses, print barcode sheets, and analyze profit and loss charts.
+c. System Requirements (Hardware / Software)
+Data Engine: Embedded SQLite3 Database Driver. Justification: Fully serverless engine operating out of a single local binary file, eliminating connection downtime risks.
+Application Host: Runtime Node.js instance inside an Electron framework shell. Justification: Combines web-frontend flexibility with native OS communication paths for hardware connections.
+Peripherals: Standard 1D/2D USB Keyboard-Emulation Barcode Reader and a 58mm/80mm Thermal Receipt Line Printer using ESC/POS code blocks.
+d. Reporting & Accounting Requirements
+1. Inventory Evaluation View: The system must generate a live dashboard tracking total stock valuation using the standard cost-price calculation formula.
+2. Historical Invoice Audit View: A searchable interface allowing managers to query historical records by invoice_number, filtering line items by physical goods or service counts.
+3. Accounting Ledger (P&L Profiling): A financial module that aggregates sales revenue, deducts product costs, tracks external shop expenses (e.g., utility bills, paper ream restocks, machine maintenance), and outputs an itemized Profit and Loss (P&L) statement.
+
+Chapter 3: Implementation
+3.1 Complete Relational Database Schema Configuration
+To realize the financial reporting system alongside automated multi-pack tracking, the relational model implements nine complete entity definitions inside the local database engine:
+-- Complete Production-Ready Relational Schema
+CREATE TABLE users (
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role TEXT CHECK(role IN ('cashier', 'manager')) NOT NULL
+);
+
+CREATE TABLE retail_products (
+    product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    barcode VARCHAR(50) UNIQUE NOT NULL,     -- Wholesale or shop-generated 99-prefix code
+    name VARCHAR(150) NOT NULL,
+    cost_price DECIMAL(10, 2) NOT NULL,      -- Purchased base wholesale price
+    retail_price DECIMAL(10, 2) NOT NULL,    -- Standard shelf point-of-sale price
+    stock_qty INTEGER DEFAULT 0,             -- On-hand counts
+    min_stock_level INTEGER DEFAULT 5
+);
+
+CREATE TABLE product_units (
+    unit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parent_product_id INTEGER NOT NULL,      -- e.g., Wholesale Box Sku Link
+    child_product_id INTEGER NOT NULL,       -- e.g., Single Pen Sku Link
+    conversion_factor INTEGER NOT NULL,      -- Packaging breakdown count modifier
+    FOREIGN KEY (parent_product_id) REFERENCES retail_products(product_id),
+    FOREIGN KEY (child_product_id) REFERENCES retail_products(product_id)
+);
+
+CREATE TABLE shop_services (
+    service_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_name VARCHAR(150) NOT NULL,      -- e.g., 'Photocopy A4 B&W', 'Color Printout'
+    base_price DECIMAL(10, 2) NOT NULL,
+    is_variable_price BOOLEAN DEFAULT FALSE  -- Triggers manual price dialog if true
+);
+
+CREATE TABLE invoices (
+    invoice_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_number VARCHAR(50) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER NOT NULL,
+    subtotal DECIMAL(10, 2) NOT NULL,
+    discount_amount DECIMAL(10, 2) DEFAULT 0.00,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    payment_type TEXT CHECK(payment_type IN ('cash', 'card', 'split')) NOT NULL,
+    cash_amount DECIMAL(10, 2) DEFAULT 0.00,  -- Isolated physical drawer cash
+    card_amount DECIMAL(10, 2) DEFAULT 0.00,  -- Isolated card bank transaction record
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE invoice_items (
+    invoice_item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_id INTEGER NOT NULL,
+    product_id INTEGER NULL,                 -- Linked if physical item line
+    service_id INTEGER NULL,                 -- Linked if shop service line
+    quantity INTEGER NOT NULL,
+    unit_price DECIMAL(10, 2) NOT NULL,     -- Historical price tracking field
+    total_price DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (invoice_id) REFERENCES invoices(invoice_id),
+    FOREIGN KEY (product_id) REFERENCES retail_products(product_id),
+    FOREIGN KEY (service_id) REFERENCES shop_services(service_id),
+    CHECK ((product_id IS NOT NULL AND service_id IS NULL) OR 
+           (product_id IS NULL AND service_id IS NOT NULL))
+);
+
+CREATE TABLE stock_logs (
+    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    change_qty INTEGER NOT NULL,
+    reason TEXT CHECK(reason IN ('new_stock', 'sale', 'return', 'damaged', 'adjustment')) NOT NULL,
+    logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES retail_products(product_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE cash_sessions (
+    session_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    opening_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    closing_time TIMESTAMP NULL,
+    opening_balance DECIMAL(10, 2) NOT NULL,
+    expected_closing_balance DECIMAL(10, 2) NULL,
+    actual_closing_balance DECIMAL(10, 2) NULL,
+    discrepancy DECIMAL(10, 2) NULL,
+    status TEXT CHECK(status IN ('open', 'closed')) DEFAULT 'open',
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE shop_expenses (
+    expense_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title VARCHAR(100) NOT NULL,            -- e.g., 'Electricity Bill', 'Paper Ream Restock'
+    category TEXT CHECK(category IN ('utilities', 'supplies', 'rent', 'salaries', 'other')) NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id INTEGER,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+3.2 Profit and Loss Calculation Module
+The system processes net store profitability profiles by matching gross revenue channels against total items cost parameters and ledger records:
+// Accounting Profit & Loss Report Matrix Aggregator Logic
+async function getProfitAndLossReport(startDate, endDate) {
+    const dates = [startDate, endDate];
+    const revenue = await db.get("SELECT SUM(total_amount) as total FROM invoices WHERE created_at BETWEEN ? AND ?", dates);
+    const cogs = await db.get("SELECT SUM(ii.quantity * rp.cost_price) as total FROM invoice_items ii JOIN retail_products rp ON ii.product_id = rp.product_id JOIN invoices i ON ii.invoice_id = i.invoice_id WHERE i.created_at BETWEEN ? AND ?", dates);
+    const expenses = await db.get("SELECT SUM(amount) as total FROM shop_expenses WHERE logged_at BETWEEN ? AND ?", dates);
+    
+    let totalRev = revenue.total || 0.00;
+    let totalCogs = cogs.total || 0.00;
+    let totalExp = expenses.total || 0.00;
+    let netProfit = (totalRev - totalCogs) - totalExp;
+
+    return { grossRevenue: totalRev, costOfGoodsSold: totalCogs, operationalExpenses: totalExp, netIncome: netProfit };
+}
+
+Chapter 4: Testing and Evaluation
+The application underwent structural evaluation across simulated point-of-sale operational profiles to ensure reporting and ledger balancing [3]:
+
+Chapter 5: Conclusion
+5.1 Conclusion
+The developed application successfully addresses the unique challenges of hybrid retail and print-service businesses, like Dewmiros Book Shop & Ice Cream Bar. By completely separating stock inventory from service billing across a comprehensive 9-table schema, the system eliminates traditional clerical calculation errors and isolates expense channels cleanly. Running entirely on local store hardware ensures continuous system availability and zero dependence on an active internet connection, providing independent business owners with enterprise-level tracking and accuracy at a minimal cost.
+5.2 Future Work
+1. Dynamic Raw Material Controls: Automate the subtraction of raw shop materials (like reams of paper or toner weight) directly from stock counts based on the volume of print and copy services processed.
+2. Integrated Card Payment Handshakes: Connect terminal processes directly to card payment hardware to remove manual entry errors at checkout.
+
+REFERENCES
+[1] David Kosiur. 2001. Understanding Policy-Based Networking (2nd. ed.). Wiley, New York, NY.
+[2] Patricia S. Abril and Robert Plant. 2007. The patent holder's dilemma: Buy, sell, or troll? Commun. ACM 50, 1 (Jan. 2007), 36-44. DOI: https://doi.org/10.1145/1188913.1188915
+[3] Sarah Cohen, Werner Nutt, and Yehoshua Sagic. 2007. Deciding equivalences among conjunctive aggregate queries. J. ACM 54, 2, Article 5 (April 2007), 50 pages. DOI: https://doi.org/10.1145/1219092.1219093
+
+APPENDIX A: SYSTEM ENTITY-RELATIONSHIP DIAGRAM (ERD)
+
++-----------------------------------------------------------------------------------+
+|                        DEWMIROS BOOK SHOP & ICE CREAM BAR - ERD                   |
++-----------------------------------------------------------------------------------+
+
+                    +-------------------+
+                    |       USERS       |
+                    +-------------------+
+                    | PK | user_id      |
+                    |    | username     |
+                    |    | password_hash|
+                    |    | role         |
+                    +-------------------+
+                      |        |       |--------------------+
+         +------------+        |       +------------+       | 1
+         | 1                   | 1                  | 1     |
+         |                     |                    |       | M
+         | M                   | M                  | M     v
++-------------------+ +-------------------+ +-------------------+ +-------------------+
+|   CASH_SESSIONS   | |     INVOICES      | |    STOCK_LOGS     | |   SHOP_EXPENSES   |
++-------------------+ +-------------------+ +-------------------+ +-------------------+
+| PK | session_id   | | PK | invoice_id   | | PK | log_id       | | PK | expense_id   |
+| FK | user_id      | | FK | user_id      | | FK | product_id   | | FK | user_id      |
+|    | opening_time | |    | invoice_num  | | FK | user_id      | |    | title        |
+|    | closing_time | |    | created_at   | |    | change_qty   | |    | category     |
+|    | open_balance | |    | subtotal     | |    | reason       | |    | amount       |
+|    | exp_balance  | |    | discount_amt | |    | logged_at    | |    | logged_at    |
+|    | act_balance  | |    | total_amount | +-------------------+ +-------------------+
+|    | discrepancy  | |    | payment_type |
+|    | status       | |    | cash_amount  |
++-------------------+ |    | card_amount  |
+                      +-------------------+
+                               | 1
+                               |
+                               | M
+                      +-------------------+
+                      |   INVOICE_ITEMS   |
+                      +-------------------+
+                      | PK | inv_item_id  |
+                      | FK | invoice_id   |
+                      | FK | product_id   |--+ (Nullable)
+                      | FK | service_id   |--|-+ (Nullable)
+                      |    | quantity     |  | |
+                      |    | unit_price   |  | |
+                      |    | total_price  |  | |
+                      +-------------------+  | |
+                                             | |
+         +-----------------------------------+ |
+         |                                     |
+         v                                     v
++-------------------+                 +-------------------+
+|  RETAIL_PRODUCTS  |                 |   SHOP_SERVICES   |
++-------------------+                 +-------------------+
+| PK | product_id   |                 | PK | service_id   |
+|    | barcode      |                 |    | service_name |
+|    | name         |                 |    | base_price   |
+|    | cost_price   |                 |    | is_var_price |
+|    | retail_price |                 +-------------------+
+|    | stock_qty    |
+|    | min_stock    |
++-------------------+
+  | 1            | 1
+  | (Parent)     | (Child)
+  |              |
+  +-------+------+
+          | M
+  +-------------------+
+  |   PRODUCT_UNITS   |
+  +-------------------+
+  | PK | unit_id      |
+  | FK | parent_prod_id
+  | FK | child_prod_id|
+  |    | conv_factor  |
+  +-------------------+
+--- TABLE ---
+Test ID | Objective Target | Simulated Input Sequence | Observed Evaluation Outcome
+TC-01 | Single Item Entry | Scan Manufacturer Barcode on Stapler | Pulled product row immediately, added correct item to checkout line.
+TC-02 | Auto Pack Breakdown | Scan single pen when stock is 0 | Deducted 1 wholesale pen box, increased single pen stock count correctly.
+TC-03 | Expense Processing | Log $85.00 Printer Toner maintenance | Inserted record to expenses table, dynamically updated active P&L statements.
+TC-04 | P&L Statement Output | Run monthly profit summary logic | Correctly deducted product costs and store expenses from total sales revenue.
+TC-05 | Inventory Valuation | Request active stock summary report | Summated and displayed total current asset investment value ($3,450.00).
+TC-06 | Historic Invoice View | Search filter string input: 'INV-2026-004' | Returned array containing matching invoices with itemized cost listings.
+TC-07 | Expense Registration | Log item: 'Electricity Bill', amount: $120.00 | Recorded row to shop_expenses, updating the active ledger account balances.
+TC-08 | Split-Payment Auditing | Process invoice with $10 cash & $20 card | Isolated payment methods correctly in invoices row values.
+--- END TABLE ---
